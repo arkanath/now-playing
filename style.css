@@ -1,4 +1,27 @@
-:root { color-scheme: dark; }
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("fonts/dm-serif-display-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("fonts/dm-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --camera: 64px; /* left margin that keeps the art clear of the Pixel's camera hole in landscape */
+  --ink: 243, 239, 232; /* warm off-white: easier on the OLED than pure white */
+}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
@@ -7,8 +30,8 @@ html, body {
   margin: 0;
   overflow: hidden;
   background: #000;
-  color: #fff;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: rgb(var(--ink));
+  font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
@@ -24,28 +47,29 @@ body.night { filter: brightness(0.55); }
   width: 124%;
   height: 124%;
   object-fit: cover;
-  filter: blur(48px) brightness(0.5) saturate(1.3);
+  filter: blur(48px) brightness(0.38) saturate(1.3);
   transition: opacity 1.2s;
 }
 #bg:not([src]), body.noart #bg { opacity: 0; }
 
-/* The whole stage drifts a few pixels every ~45 seconds (offsets set from app.js). */
+/* Landscape: big cover on the left, text on the right. The whole stage drifts a few pixels every ~45 s. */
 #stage {
   position: fixed;
   inset: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  gap: 3.5vmin;
-  padding: 16px;
+  justify-content: flex-start;
+  gap: clamp(24px, 5vw, 56px);
+  padding: 0 max(5vw, env(safe-area-inset-right)) 0 max(var(--camera), env(safe-area-inset-left));
   transform: translate(var(--dx, 0px), var(--dy, 0px));
   transition: transform 30s ease-in-out, opacity 3s;
 }
 
 #art {
-  width: min(80vw, 62vh);
-  height: min(80vw, 62vh);
+  flex: none;
+  width: min(88vh, 50vw);
+  height: min(88vh, 50vw);
   object-fit: cover;
   border-radius: 1.2vmin;
   box-shadow: 0 2.5vmin 8vmin rgba(0, 0, 0, 0.55);
@@ -53,16 +77,56 @@ body.night { filter: brightness(0.55); }
 }
 #art:not([src]), body.noart #art { display: none; }
 
+/* Text: full brightness for a few seconds after a track change, then rests dimmer; it also wanders on its own. */
 #meta {
-  max-width: 86vw;
-  text-align: center;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
-  opacity: 0;
-  transition: opacity 1.2s;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.75);
+  opacity: 0.72;
+  transform: translate(var(--mx, 0px), var(--my, 0px));
+  transition: opacity 1.5s, transform 30s ease-in-out;
 }
-#meta.show, body.noart #meta { opacity: 1; }
-#title { font-size: clamp(20px, 5.4vmin, 44px); font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
-#artist { margin-top: 0.4em; font-size: clamp(16px, 4vmin, 32px); opacity: 0.75; }
+#meta.show { opacity: 1; }
+
+#title {
+  font-family: "DM Serif Display", Georgia, "Noto Serif", serif;
+  font-weight: 400;
+  font-size: clamp(28px, 10vmin, 68px);
+  line-height: 1.12;
+  padding-bottom: 0.1em;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+#artist {
+  margin-top: 0.45em;
+  font-size: clamp(18px, 5.4vmin, 32px);
+  font-weight: 500;
+  line-height: 1.25;
+  color: rgba(var(--ink), 0.82);
+  overflow-wrap: anywhere;
+}
+#album {
+  margin-top: 0.4em;
+  font-size: clamp(15px, 4.2vmin, 26px);
+  font-weight: 400;
+  line-height: 1.25;
+  color: rgba(var(--ink), 0.68);
+  overflow-wrap: anywhere;
+}
+#artist:empty, #album:empty { display: none; }
+
+/* Portrait: stacked and centered. */
+@media (orientation: portrait) {
+  #stage { flex-direction: column; justify-content: center; gap: 3.5vmin; padding: 16px; }
+  #art { width: min(80vw, 56vh); height: min(80vw, 56vh); }
+  #meta { flex: none; max-width: 86vw; text-align: center; }
+}
 
 /* Nothing playing for a couple of minutes: pure black, which switches the OLED pixels off. */
 body.idle #stage, body.idle #bg { opacity: 0; }
@@ -79,7 +143,7 @@ body.idle #stage, body.idle #bg { opacity: 0; }
   padding: 24px;
   background: #000;
 }
-#setup h1 { margin: 0; font-size: 28px; }
+#setup h1 { margin: 0; font-family: "DM Serif Display", Georgia, serif; font-weight: 400; font-size: 32px; }
 #setup p { margin: 0; color: #aaa; line-height: 1.4; }
 #setup input {
   font: inherit;
@@ -95,7 +159,7 @@ body.idle #stage, body.idle #bg { opacity: 0; }
 #setup button {
   font: inherit;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 500;
   padding: 14px;
   border: 0;
   border-radius: 10px;

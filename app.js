@@ -4,9 +4,11 @@ const API = "https://ws.audioscrobbler.com/2.0/";
 const NO_COVER = "2a96cbd8b46e442fc41c2b86b821562f"; // Last.fm's grey-star "no cover" image
 const POLL_MS = 6000;
 const IDLE_MS = 2 * 60 * 1000;
-const TITLE_MS = 8000;
+const BRIGHT_MS = 15000; // how long the text stays at full brightness after a track change
 const DRIFT_MS = 45000;
 const DRIFT_PX = 14;
+const TEXT_DRIFT_X = 20;
+const TEXT_DRIFT_Y = 36;
 const FATAL_ERRORS = [6, 10, 26]; // user not found, invalid API key, suspended API key
 
 const $ = (id) => document.getElementById(id);
@@ -76,12 +78,14 @@ function handleTrack(t) {
 
   const title = t.name || "";
   const artist = (t.artist && t.artist["#text"]) || "";
-  const id = [artist, title, t.album && t.album["#text"]].join("|");
+  const album = (t.album && t.album["#text"]) || "";
+  const id = [artist, title, album].join("|");
   if (id === trackId) { if (wasIdle) flashTitle(); return; }
   trackId = id;
 
   $("title").textContent = title;
   $("artist").textContent = artist;
+  $("album").textContent = album;
   flashTitle();
 
   const urls = coverUrls(t);
@@ -113,15 +117,18 @@ function applyArt(url) {
 function flashTitle() {
   $("meta").classList.add("show");
   clearTimeout(titleTimer);
-  titleTimer = setTimeout(() => $("meta").classList.remove("show"), TITLE_MS);
+  titleTimer = setTimeout(() => $("meta").classList.remove("show"), BRIGHT_MS);
 }
 
 /* ---------- Burn-in care ---------- */
 
 function drift() {
-  const r = () => Math.round((Math.random() * 2 - 1) * DRIFT_PX) + "px";
-  $("stage").style.setProperty("--dx", r());
-  $("stage").style.setProperty("--dy", r());
+  const r = (px) => Math.round((Math.random() * 2 - 1) * px) + "px";
+  const s = $("stage").style;
+  s.setProperty("--dx", r(DRIFT_PX));
+  s.setProperty("--dy", r(DRIFT_PX));
+  s.setProperty("--mx", r(TEXT_DRIFT_X));
+  s.setProperty("--my", r(TEXT_DRIFT_Y));
 }
 
 function updateNight() {
