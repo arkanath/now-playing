@@ -6,9 +6,10 @@ const POLL_MS = 6000;
 const IDLE_MS = 2 * 60 * 1000;
 const BRIGHT_MS = 15000; // how long the text stays at full brightness after a track change
 const DRIFT_MS = 45000;
-const DRIFT_PX = 14;
-const TEXT_DRIFT_X = 20;
-const TEXT_DRIFT_Y = 36;
+const DRIFT_X = 14; // the stage moves a lot sideways but barely up or down, so the cover stays vertically centered
+const DRIFT_Y = 4;
+const TEXT_DRIFT_X = 20; // the text wanders on its own, a little more vertically since its lines are what burn in
+const TEXT_DRIFT_Y = 16;
 const FATAL_ERRORS = [6, 10, 26]; // user not found, invalid API key, suspended API key
 
 const $ = (id) => document.getElementById(id);
@@ -125,8 +126,8 @@ function flashTitle() {
 function drift() {
   const r = (px) => Math.round((Math.random() * 2 - 1) * px) + "px";
   const s = $("stage").style;
-  s.setProperty("--dx", r(DRIFT_PX));
-  s.setProperty("--dy", r(DRIFT_PX));
+  s.setProperty("--dx", r(DRIFT_X));
+  s.setProperty("--dy", r(DRIFT_Y));
   s.setProperty("--mx", r(TEXT_DRIFT_X));
   s.setProperty("--my", r(TEXT_DRIFT_Y));
 }

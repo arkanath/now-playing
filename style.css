@@ -60,6 +60,7 @@ body.night { filter: brightness(0.55); }
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
+  container-type: size; /* lets the cover be sized from the stage itself, so browser toolbars can't throw off the centering */
   gap: clamp(24px, 5vw, 56px);
   padding: 0 max(5vw, env(safe-area-inset-right)) 0 max(var(--camera), env(safe-area-inset-left));
   transform: translate(var(--dx, 0px), var(--dy, 0px));
@@ -70,6 +71,8 @@ body.night { filter: brightness(0.55); }
   flex: none;
   width: min(88vh, 50vw);
   height: min(88vh, 50vw);
+  width: min(88cqh, 50cqw);
+  height: min(88cqh, 50cqw);
   object-fit: cover;
   border-radius: 1.2vmin;
   box-shadow: 0 2.5vmin 8vmin rgba(0, 0, 0, 0.55);
@@ -124,7 +127,7 @@ body.night { filter: brightness(0.55); }
 /* Portrait: stacked and centered. */
 @media (orientation: portrait) {
   #stage { flex-direction: column; justify-content: center; gap: 3.5vmin; padding: 16px; }
-  #art { width: min(80vw, 56vh); height: min(80vw, 56vh); }
+  #art { width: min(80vw, 56vh); height: min(80vw, 56vh); width: min(80cqw, 56cqh); height: min(80cqw, 56cqh); }
   #meta { flex: none; max-width: 86vw; text-align: center; }
 }
 
