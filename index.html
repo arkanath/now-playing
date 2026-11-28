@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; connect-src https://ws.audioscrobbler.com; base-uri 'none'">
+<meta name="theme-color" content="#000000">
+<title>Now Playing</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="noart">
+<img id="bg" alt="">
+<main id="stage">
+  <img id="art" alt="">
+  <div id="meta">
+    <div id="title"></div>
+    <div id="artist"></div>
+  </div>
+</main>
+
+<form id="setup" hidden>
+  <h1>Now Playing</h1>
+  <p>Enter your Last.fm username and API key. They are saved only in this browser and are sent only to Last.fm.</p>
+  <input id="user" placeholder="Last.fm username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <input id="key" type="password" placeholder="API key (32 characters)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button type="submit">Save</button>
+  <p id="err"></p>
+</form>
+
+<button id="settings" type="button" hidden>Settings</button>
+<script src="app.js"></script>
+</body>
+</html>
