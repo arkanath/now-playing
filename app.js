@@ -23,6 +23,7 @@ let pollTimer = null;
 let idleTimer = null;
 let titleTimer = null;
 let hintTimer = null;
+let noteTimer = null;
 let wakeLock = null;
 let trackId = "";
 let artKey = null;
@@ -155,12 +156,23 @@ function showSetup(message) {
   if (!$("user").value) $("user").value = load("lastfm_user");
 }
 
+function note(message) {
+  $("note").textContent = message;
+  $("note").hidden = false;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { $("note").hidden = true; }, 8000);
+}
+
+function goFullscreen() {
+  const root = document.documentElement;
+  if (document.fullscreenElement) return;
+  if (!root.requestFullscreen) { note("This browser has no fullscreen mode."); return; }
+  root.requestFullscreen().catch((err) => note(`Fullscreen was refused (${(err && err.name) || err}).`));
+}
+
 document.addEventListener("click", (e) => {
   if (!$("setup").hidden || e.target.closest("#settings")) return;
-  const fullscreen = document.fullscreenElement || matchMedia("(display-mode: fullscreen)").matches;
-  if (!fullscreen && document.documentElement.requestFullscreen) {
-    document.documentElement.requestFullscreen().catch(() => {});
-  }
+  goFullscreen();
   keepAwake();
   $("settings").hidden = false;
   clearTimeout(hintTimer);
